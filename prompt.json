@@ -1,0 +1,414 @@
+{
+  "project": {
+    "name": "Data Vault",
+    "version": "1.0",
+    "type": "Cross-Platform Personal Data Vault",
+    "goal": "Build a privacy-first encrypted personal vault application for storing credentials, secure notes, important identifiers, recurring financial obligations, and reminders. The initial target platform is Windows Desktop for rapid MVP development and validation. The architecture must be designed from the beginning for future expansion to Android and iOS using the same Flutter codebase with maximum code reuse.",
+    "target_users": [
+      "Individuals who want a secure personal data vault",
+      "Users who want to store sensitive information without relying on third-party password managers",
+      "Users who want to track recurring payments such as SIPs, EMIs, insurance premiums, and subscriptions"
+    ]
+  },
+
+  "development_strategy": {
+    "current_phase": "Windows Desktop MVP",
+    "future_platforms": [
+      "Android",
+      "iOS"
+    ],
+    "principles": [
+      "Develop on Windows first",
+      "Validate architecture before mobile expansion",
+      "Design all business logic to remain platform-agnostic",
+      "Avoid platform-specific dependencies whenever possible",
+      "Maximize code reuse across desktop and mobile"
+    ]
+  },
+
+  "core_principles": {
+    "backendless": true,
+    "zero_server_cost": true,
+    "local_first": true,
+    "offline_capable": true,
+    "privacy_first": true,
+    "user_owns_data": true,
+    "encrypted_before_upload": true,
+    "manual_sync_preferred": true,
+    "cross_platform": true,
+    "minimalist_design": true
+  },
+
+  "tech_stack": {
+    "frontend": {
+      "framework": "Flutter",
+      "language": "Dart"
+    },
+
+    "local_storage": {
+      "database": "SQLCipher",
+      "language": "Dart"
+    },
+
+    "cloud_storage": {
+      "provider": "Google Drive",
+      "folder": "appDataFolder"
+    },
+
+    "authentication": {
+      "provider": "Google Sign-In",
+      "oauth": "Google Identity Services"
+    },
+
+    "encryption": {
+      "key_derivation": "Argon2id",
+      "cipher": "AES-256-GCM"
+    },
+
+    "serialization": {
+      "format": "JSON"
+    }
+  },
+
+  "supported_platforms": {
+    "phase_1": [
+      "Windows"
+    ],
+
+    "phase_2": [
+      "Android"
+    ],
+
+    "phase_3": [
+      "iOS"
+    ]
+  },
+
+  "architecture": {
+    "overview": "The application is a local-first encrypted vault. Data is stored locally in an encrypted SQLCipher database and synchronized to Google Drive as an encrypted vault file. No backend services or custom APIs are used.",
+
+    "flow": [
+      "User signs in with Google",
+      "Application checks appDataFolder",
+      "Application downloads encrypted vault if present",
+      "Vault is decrypted locally",
+      "Data is loaded into SQLCipher",
+      "User interacts with vault offline",
+      "User triggers manual sync",
+      "Vault is exported to JSON",
+      "JSON is encrypted",
+      "Encrypted vault is uploaded to Google Drive"
+    ]
+  },
+
+  "authentication": {
+    "provider": "Google Sign-In",
+
+    "required_scope": [
+      "https://www.googleapis.com/auth/drive.appdata"
+    ],
+
+    "requirements": [
+      "Support Google account login",
+      "Support logout",
+      "Store Google Drive file ID locally",
+      "Access only appDataFolder",
+      "Never request full Google Drive permissions"
+    ]
+  },
+
+  "vault_structure": {
+    "vault": {
+      "vaultVersion": "integer",
+      "createdAt": "datetime",
+      "lastModified": "datetime",
+      "passwords": [],
+      "notes": [],
+      "payments": [],
+      "identifiers": []
+    }
+  },
+
+  "data_models": {
+    "password_entry": {
+      "id": "uuid",
+      "title": "string",
+      "username": "string",
+      "password": "string",
+      "url": "string",
+      "notes": "string",
+      "createdAt": "datetime",
+      "updatedAt": "datetime"
+    },
+
+    "secure_note": {
+      "id": "uuid",
+      "title": "string",
+      "content": "string",
+      "createdAt": "datetime",
+      "updatedAt": "datetime"
+    },
+
+    "payment": {
+      "id": "uuid",
+      "name": "string",
+      "category": "EMI | SIP | Insurance | Subscription | Other",
+      "amount": "decimal",
+      "frequency": "Monthly | Quarterly | Yearly",
+      "nextDueDate": "date",
+      "autoPayEnabled": "boolean",
+      "notes": "string"
+    },
+
+    "identifier": {
+      "id": "uuid",
+      "name": "string",
+      "value": "string",
+      "notes": "string"
+    }
+  },
+
+  "modules": {
+    "dashboard": {
+      "description": "Main landing page showing vault overview.",
+      "features": [
+        "Upcoming payments",
+        "Recent entries",
+        "Credential count",
+        "Notes count",
+        "Last sync status",
+        "Vault version"
+      ]
+    },
+
+    "password_manager": {
+      "features": [
+        "Create credential",
+        "Edit credential",
+        "Delete credential",
+        "Copy username",
+        "Copy password",
+        "Search credentials",
+        "Password visibility toggle"
+      ]
+    },
+
+    "secure_notes": {
+      "features": [
+        "Create note",
+        "Edit note",
+        "Delete note",
+        "Search notes"
+      ]
+    },
+
+    "important_ids": {
+      "description": "Store important identifiers and account information.",
+
+      "examples": [
+        "EPFO",
+        "Insurance policy numbers",
+        "Passport details",
+        "PAN",
+        "Aadhaar references",
+        "Bank reference numbers",
+        "Custom identifiers"
+      ]
+    },
+
+    "payment_tracker": {
+      "description": "Unified recurring payment tracker.",
+
+      "features": [
+        "Track EMIs",
+        "Track SIPs",
+        "Track insurance premiums",
+        "Track subscriptions",
+        "Upcoming payment list",
+        "Reminder scheduling",
+        "Payment history"
+      ]
+    },
+
+    "global_search": {
+      "features": [
+        "Search credentials",
+        "Search notes",
+        "Search identifiers",
+        "Search payments"
+      ]
+    },
+
+    "settings": {
+      "features": [
+        "Change master password",
+        "Manage sync",
+        "Export vault",
+        "Import vault",
+        "View backup status",
+        "Security settings"
+      ]
+    }
+  },
+
+  "security": {
+    "requirements": [
+      "Never upload plaintext data",
+      "Never store master password",
+      "Encrypt all sensitive information before cloud upload",
+      "Use Argon2id for key derivation",
+      "Use AES-256-GCM encryption",
+      "Generate secure random IVs",
+      "Validate authentication tags",
+      "Implement encrypted local database",
+      "Automatic vault lock after inactivity",
+      "Clipboard auto-clear for copied passwords",
+      "Prevent accidental plaintext logging"
+    ],
+
+    "master_password": {
+      "required": true,
+      "storage": "Never stored",
+      "purpose": "Derive encryption key"
+    }
+  },
+
+  "platform_security": {
+    "phase_1_windows": [
+      "Windows Credential Locker support",
+      "Secure local key storage"
+    ],
+
+    "phase_2_android": [
+      "Android Keystore",
+      "Fingerprint authentication",
+      "Face Unlock"
+    ],
+
+    "phase_3_ios": [
+      "Apple Keychain",
+      "Face ID",
+      "Touch ID"
+    ]
+  },
+
+  "sync": {
+    "provider": "Google Drive appDataFolder",
+
+    "strategy": "Manual Sync",
+
+    "files": [
+      "vault.enc",
+      "vault.backup.enc"
+    ],
+
+    "upload_process": [
+      "Read local SQLCipher database",
+      "Generate JSON vault",
+      "Encrypt vault",
+      "Move current vault to backup",
+      "Upload new vault.enc",
+      "Update version metadata"
+    ],
+
+    "download_process": [
+      "Check cloud version",
+      "Download vault.enc",
+      "Decrypt vault",
+      "Load into SQLCipher"
+    ]
+  },
+
+  "version_management": {
+    "enabled": true,
+
+    "vault_metadata": {
+      "vaultVersion": "integer",
+      "lastModified": "datetime"
+    },
+
+    "conflict_handling": [
+      "Compare local and remote versions",
+      "Prevent overwrite if remote version is newer",
+      "Prompt user to sync first",
+      "Prevent silent data loss"
+    ]
+  },
+
+  "notifications": {
+    "phase_1": [],
+    "phase_2": [
+      "EMI reminders",
+      "SIP reminders",
+      "Insurance premium reminders",
+      "Subscription reminders"
+    ]
+  },
+
+  "offline_support": {
+    "enabled": true,
+
+    "requirements": [
+      "All vault operations work offline",
+      "Sync only requires internet",
+      "Local encrypted database remains available"
+    ]
+  },
+
+  "ui_requirements": {
+    "style": "Minimalistic",
+
+    "requirements": [
+      "Fast navigation",
+      "Simple forms",
+      "Minimal clicks",
+      "Dark mode support",
+      "Responsive layouts",
+      "Desktop-first design",
+      "Future mobile responsiveness"
+    ]
+  },
+
+  "non_goals": [
+    "Expense tracking",
+    "Bank integrations",
+    "Open banking APIs",
+    "Investment analytics",
+    "Stock tracking",
+    "Real-time sync",
+    "Multi-user collaboration",
+    "Social features",
+    "Custom backend services",
+    "Cloud-hosted databases"
+  ],
+
+  "future_enhancements": [
+    "Encrypted document attachments",
+    "TOTP authenticator support",
+    "Password generator",
+    "Vault categories",
+    "Multiple vault support",
+    "Automatic scheduled sync",
+    "Bitwarden import",
+    "KeePass import",
+    "CSV import/export",
+    "Cross-device conflict resolution"
+  ],
+
+  "acceptance_criteria": [
+    "Windows MVP fully functional",
+    "No backend infrastructure required",
+    "Google Drive appDataFolder integration operational",
+    "All sensitive data encrypted before upload",
+    "Encrypted local database implemented",
+    "Manual sync operational",
+    "Backup vault operational",
+    "Version conflict detection operational",
+    "Offline mode operational",
+    "Architecture ready for Android expansion with minimal code changes"
+  ],
+
+  "implementation_instruction": {
+    "important": "Focus exclusively on Phase 1 (Windows Desktop MVP) implementation. However, all architectural decisions, folder structure, dependency selection, data models, repositories, services, encryption modules, and UI components must be designed to support future Android and iOS deployment without major refactoring."
+  }
+}
